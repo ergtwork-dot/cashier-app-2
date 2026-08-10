@@ -1,15 +1,12 @@
-
-import React from 'react';
-
 const ReportSummary = ({ submissions, onUpload }) => {
   const calculateTotals = () => {
-    const totalInputs = submissions.reduce((acc, sub) => acc + parseFloat(sub.totalInputs), 0);
-    const zreadingTotal = submissions.reduce((acc, sub) => acc + parseFloat(sub.zreading), 0);
-    const difference = zreadingTotal - totalInputs;
-    return { difference };
-  };
+    const totalInputs = submissions.reduce((acc, sub) => acc + parseFloat(sub.totalInputs), 0)
+    const zreadingTotal = submissions.reduce((acc, sub) => acc + parseFloat(sub.zreading), 0)
+    const difference = zreadingTotal - totalInputs
+    return { difference }
+  }
 
-  const { difference } = calculateTotals();
+  const { difference } = calculateTotals()
 
   return (
     <div className="w-full lg:w-72 border-l border-slate-200 pl-4 flex flex-col">
@@ -48,7 +45,7 @@ const ReportSummary = ({ submissions, onUpload }) => {
         </button>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default ReportSummary;
+export default ReportSummary

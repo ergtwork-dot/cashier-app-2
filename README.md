@@ -1,70 +1,50 @@
-# Getting Started with Create React App
+# Cashier App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+End-of-Day Cash Report — a React + Vite app for recording per-counter cash
+reports and syncing them to Google Sheets via a Google Apps Script Web App.
 
-## Available Scripts
+## Tech stack
 
-In the project directory, you can run:
+- **Vite** (dev server + build)
+- **React 19**
+- **Tailwind CSS v4** (via `@tailwindcss/vite`)
 
-### `npm start`
+## Available scripts
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+```bash
+npm install      # install dependencies
+npm run dev      # start the dev server at http://localhost:3000
+npm run build    # production build to dist/
+npm run preview  # preview the production build locally
+```
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Project structure
 
-### `npm test`
+```
+index.html               # Vite entry HTML (root)
+vite.config.js           # Vite + React + Tailwind config
+src/
+  main.jsx               # React entry point
+  App.jsx                # top-level state + upload flow
+  index.css              # Tailwind import + theme tokens
+  lib/
+    config.js            # WEB_APP_URL + STORAGE_KEY (shared constants)
+  components/
+    CashierForm.jsx      # the data-entry form
+    ReportSummary.jsx    # variance + unsynced entries
+    UploadProgress.jsx   # upload overlay
+    Modal.jsx            # dialog
+public/                  # static assets (favicon, icons, manifest)
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## Configuration
 
-### `npm run build`
+The Google Apps Script endpoint and localStorage key live in
+[`src/lib/config.js`](src/lib/config.js). Update `WEB_APP_URL` there if the
+Apps Script deployment URL changes.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Theme tokens
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Custom colors (`primary`, `danger`) and the `Inter` font are defined in the
+`@theme` block of [`src/index.css`](src/index.css) — Tailwind v4 reads design
+tokens from CSS rather than `tailwind.config.js`.

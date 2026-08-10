@@ -1,6 +1,3 @@
-
-import React from 'react';
-
 const UploadProgress = ({ progress, status }) => {
   return (
     <div id="uploadProgressOverlay"
@@ -20,7 +17,7 @@ const UploadProgress = ({ progress, status }) => {
         <p className="text-xs text-slate-400 mt-3">Please keep this window open until upload is complete.</p>
       </div>
     </div>
-  );
-};
+  )
+}
 
-export default UploadProgress;
+export default UploadProgress

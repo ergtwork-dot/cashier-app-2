@@ -1,5 +1,5 @@
-
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react'
+import { WEB_APP_URL } from '../lib/config'
 
 const CashierForm = ({ onSave }) => {
   const [formData, setFormData] = useState({
@@ -18,76 +18,73 @@ const CashierForm = ({ onSave }) => {
     cod: '',
     senior: '',
     zreading: '',
-  });
-  const [cashierNames, setCashierNames] = useState([]);
-  const [message, setMessage] = useState({ text: '', type: '' });
-
-  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwhCE27R4leXTAM238pXBuLxr8OF5rR1ZOfledqm9Ih3KlXKv_Ju_gYbgSDIyIeVy8e/exec";
+  })
+  const [cashierNames, setCashierNames] = useState([])
+  const [message, setMessage] = useState({ text: '', type: '' })
 
   useEffect(() => {
     const fetchCashierNames = async () => {
       try {
-        const response = await fetch(WEB_APP_URL);
+        const response = await fetch(WEB_APP_URL)
         if (!response.ok) {
-          throw new Error(`Failed to fetch names: ${response.status} ${response.statusText}`);
+          throw new Error(`Failed to fetch names: ${response.status} ${response.statusText}`)
         }
-        const names = await response.json();
+        const names = await response.json()
         if (Array.isArray(names) && names.length > 0) {
-          setCashierNames(names);
-          showMessage(`Loaded ${names.length} cashier names.`, "success");
+          setCashierNames(names)
+          showMessage(`Loaded ${names.length} cashier names.`, 'success')
         } else {
-          showMessage("No cashier names found. Check the 'CASHIER NAME' sheet.", "error");
+          showMessage("No cashier names found. Check the 'CASHIER NAME' sheet.", 'error')
         }
       } catch (error) {
-        showMessage(`Error: Failed to load cashier names. ${error.message}`, "error");
+        showMessage(`Error: Failed to load cashier names. ${error.message}`, 'error')
       }
-    };
-    fetchCashierNames();
-  }, []);
+    }
+    fetchCashierNames()
+  }, [])
 
   const showMessage = (text, type) => {
-    setMessage({ text, type });
+    setMessage({ text, type })
     setTimeout(() => {
-      setMessage({ text: '', type: '' });
-    }, 4000);
-  };
+      setMessage({ text: '', type: '' })
+    }, 4000)
+  }
 
   const handleChange = (e) => {
-    const { id, value } = e.target;
-    setFormData({ ...formData, [id]: value });
-  };
+    const { id, value } = e.target
+    setFormData({ ...formData, [id]: value })
+  }
 
   const handleBlur = (e) => {
-    const { id, value } = e.target;
-    const parsedValue = parseFloat(value);
+    const { id, value } = e.target
+    const parsedValue = parseFloat(value)
     if (!isNaN(parsedValue)) {
-      setFormData({ ...formData, [id]: parsedValue.toFixed(2) });
+      setFormData({ ...formData, [id]: parsedValue.toFixed(2) })
     }
-  };
+  }
 
   const handleSubmit = () => {
-    const { date, counter, cashier, zreading } = formData;
+    const { date, counter, cashier, zreading } = formData
     if (!date || !counter || !cashier || !zreading) {
-      showMessage('Please fill in all required fields.', 'error');
-      return;
+      showMessage('Please fill in all required fields.', 'error')
+      return
     }
 
-    const totalInputs =
-      Object.entries(formData)
-        .filter(([key]) => key !== 'date' && key !== 'counter' && key !== 'cashier' && key !== 'zreading')
-        .reduce((acc, [, value]) => acc + (parseFloat(value) || 0), 0);
+    const totalInputs = Object.entries(formData)
+      .filter(([key]) => key !== 'date' && key !== 'counter' && key !== 'cashier' && key !== 'zreading')
+      .reduce((acc, [, value]) => acc + (parseFloat(value) || 0), 0)
 
-    const difference = (parseFloat(zreading) || 0) - totalInputs;
+    const difference = (parseFloat(zreading) || 0) - totalInputs
 
     const payload = {
       ...formData,
       totalInputs: totalInputs.toFixed(2),
       difference: difference.toFixed(2),
       timestamp: new Date().toISOString(),
-    };
+    }
 
-    onSave(payload);
-    showMessage(`Report saved locally for Counter ${counter} (${cashier})`, 'success');
+    onSave(payload)
+    showMessage(`Report saved locally for Counter ${counter} (${cashier})`, 'success')
     setFormData({
       date: new Date().toISOString().slice(0, 10),
       counter: '',
@@ -104,8 +101,8 @@ const CashierForm = ({ onSave }) => {
       cod: '',
       senior: '',
       zreading: '',
-    });
-  };
+    })
+  }
 
   return (
     <form id="cashForm" className="grid gap-4">
@@ -237,7 +234,7 @@ const CashierForm = ({ onSave }) => {
         </button>
       </div>
     </form>
-  );
-};
+  )
+}
 
-export default CashierForm;
+export default CashierForm

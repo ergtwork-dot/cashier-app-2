@@ -1,36 +1,33 @@
-import React, { useState, useEffect } from 'react';
-import './index.css';
-import CashierForm from './CashierForm';
-import ReportSummary from './ReportSummary';
-import UploadProgress from './UploadProgress';
-import Modal from './Modal';
+import { useState, useEffect } from 'react'
+import CashierForm from './components/CashierForm'
+import ReportSummary from './components/ReportSummary'
+import UploadProgress from './components/UploadProgress'
+import Modal from './components/Modal'
+import { WEB_APP_URL, STORAGE_KEY } from './lib/config'
 
 function App() {
-  const [submissions, setSubmissions] = useState([]);
-  const [showUploadProgress, setShowUploadProgress] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState(0);
-  const [uploadStatus, setUploadStatus] = useState('');
+  const [submissions, setSubmissions] = useState([])
+  const [showUploadProgress, setShowUploadProgress] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState(0)
+  const [uploadStatus, setUploadStatus] = useState('')
   const [modal, setModal] = useState({
     isOpen: false,
     title: '',
     message: '',
     buttonText: 'OK',
     onConfirm: null,
-  });
-
-  const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwhCE27R4leXTAM238pXBuLxr8OF5rR1ZOfledqm9Ih3KlXKv_Ju_gYbgSDIyIeVy8e/exec";
-  const STORAGE_KEY = "cashForm_submissions";
+  })
 
   useEffect(() => {
-    const localSubmissions = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    setSubmissions(localSubmissions);
-  }, []);
+    const localSubmissions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
+    setSubmissions(localSubmissions)
+  }, [])
 
   const handleSave = (payload) => {
-    const newSubmissions = [...submissions, payload];
-    setSubmissions(newSubmissions);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(newSubmissions));
-  };
+    const newSubmissions = [...submissions, payload]
+    setSubmissions(newSubmissions)
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(newSubmissions))
+  }
 
   const handleUpload = async () => {
     if (submissions.length === 0) {
@@ -39,55 +36,55 @@ function App() {
         title: 'No Data',
         message: 'There are no unsynced entries to upload.',
         buttonText: 'OK',
-      });
-      return;
+      })
+      return
     }
 
-    setShowUploadProgress(true);
-    setUploadProgress(25);
-    setUploadStatus('Connecting to Google Sheets...');
+    setShowUploadProgress(true)
+    setUploadProgress(25)
+    setUploadStatus('Connecting to Google Sheets...')
 
     try {
       const response = await fetch(WEB_APP_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(submissions),
-      });
+      })
 
       if (!response.ok) {
-        throw new Error(`Server responded with status: ${response.status} ${response.statusText}`);
+        throw new Error(`Server responded with status: ${response.status} ${response.statusText}`)
       }
 
-      const result = await response.json();
+      const result = await response.json()
       if (result.result !== 'success') {
-        throw new Error("Server reported an issue with the data.");
+        throw new Error('Server reported an issue with the data.')
       }
 
-      setUploadProgress(100);
-      setUploadStatus('Upload complete!');
+      setUploadProgress(100)
+      setUploadStatus('Upload complete!')
 
-      localStorage.removeItem(STORAGE_KEY);
-      setSubmissions([]);
+      localStorage.removeItem(STORAGE_KEY)
+      setSubmissions([])
 
       setTimeout(() => {
-        setShowUploadProgress(false);
+        setShowUploadProgress(false)
         setModal({
           isOpen: true,
           title: 'Success',
           message: `Successfully uploaded ${submissions.length} records!`,
           buttonText: 'OK',
-        });
-      }, 1200);
+        })
+      }, 1200)
     } catch (err) {
-      setShowUploadProgress(false);
+      setShowUploadProgress(false)
       setModal({
         isOpen: true,
         title: 'Upload Failed',
         message: `Could not upload data. Your unsynced entries have been kept safe. Please check your internet connection and try again. Error: ${err.message}`,
         buttonText: 'Close',
-      });
+      })
     }
-  };
+  }
 
   return (
     <div className="min-h-screen bg-slate-100 flex items-start justify-center p-6">
@@ -111,7 +108,7 @@ function App() {
         />
       )}
     </div>
-  );
+  )
 }
 
-export default App;
+export default App
