@@ -23,7 +23,13 @@ export const arrayStorage: StateStorage = {
     if (raw === null) return null
     try {
       const parsed: unknown = JSON.parse(raw)
-      const submissions = Array.isArray(parsed) ? parsed : []
+      const stored: Partial<Submission>[] = Array.isArray(parsed) ? parsed : []
+      // Entries saved before the Supabase switch have no id. Assign one and
+      // write it back now, so a retried upload reuses the same id.
+      const submissions = stored.map((s) => (s.id ? s : { ...s, id: crypto.randomUUID() }))
+      if (submissions.some((s, i) => s !== stored[i])) {
+        localStorage.setItem(name, JSON.stringify(submissions))
+      }
       return JSON.stringify({ state: { submissions }, version: 0 })
     } catch {
       return null

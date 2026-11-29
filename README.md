@@ -1,8 +1,8 @@
 # Cashier App
 
 End-of-Day Cash Report: a Next.js app for recording per-counter cash reports,
-keeping them in the browser until they're uploaded, and syncing them to Google Sheets
-through a Google Apps Script Web App.
+keeping them in the browser until they're uploaded, and storing them in **Supabase**
+(Postgres).
 
 ## Tech stack
 
@@ -12,6 +12,7 @@ through a Google Apps Script Web App.
 | Language      | **TypeScript** (strict)                                                |
 | Styling       | **Tailwind CSS v4** + **shadcn/ui** (Radix primitives, `lucide-react`) |
 | Forms         | **react-hook-form** + **zod** schema validation                        |
+| Backend       | **Supabase** (`@supabase/supabase-js`, publishable key, RLS)           |
 | Server state  | **TanStack Query** (cashier names, upload mutation)                    |
 | Client state  | **zustand** with `persist` (unsynced submissions in localStorage)      |
 | Notifications | **sonner** toasts                                                      |
@@ -49,7 +50,7 @@ src/
     cash-report/              # everything specific to the cash report
       schema.ts               # zod schema, field config, types
       calculations.ts         # totals, variance, payload builder (pure)
-      api.ts                  # Apps Script GET/POST
+      api.ts                  # Supabase reads/inserts
       hooks.ts                # TanStack Query hooks
       store.ts                # zustand store persisted to localStorage
       components/
@@ -59,24 +60,43 @@ src/
         upload-progress-dialog.tsx
       *.test.ts(x)            # tests live next to the code they cover
   lib/
-    config.ts                 # WEB_APP_URL, STORAGE_KEY, COUNTER_COUNT
+    config.ts                 # STORAGE_KEY, COUNTER_COUNT, BASE_PATH
+    supabase.ts               # browser Supabase client
+    database.types.ts         # table types (regenerate after schema changes)
     utils.ts                  # cn() (used by shadcn)
   test/setup.ts               # Vitest setup (jest-dom matchers)
 public/                       # copied as-is (robots.txt, .nojekyll)
+supabase/
+  config.toml                 # Supabase CLI config
+  migrations/                 # database schema, RLS and grants
 ```
 
 New features go in their own folder under `src/features/`. Shared UI goes in `src/components/`.
 
 ## Configuration
 
-- **Apps Script URL:** `src/lib/config.ts` has the current deployment as its default. To
-  override it, copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_WEB_APP_URL`.
-  The browser calls the URL directly, so it is public either way.
+- **Supabase:** copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL` and
+  `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (Project Settings → API Keys). Both are public by
+  design. Never put the secret key in a `NEXT_PUBLIC_` variable.
 - **Theme:** colors (`primary`, `success`, `destructive`, …) are CSS variables in
   `src/app/globals.css`. Add shadcn components with `npx shadcn@latest add <name>`.
 - **Stored data:** unsynced reports stay under the localStorage key
   `cashForm_submissions` in the same plain-array format as the old Vite app, so
   entries saved before the migration still appear.
+
+## Database
+
+The schema lives in `supabase/migrations/`. Apply it by pasting the migration into the
+Supabase SQL editor, or with the CLI (`supabase link` then `supabase db push`).
+
+- `cashiers`: names offered in the form. Add or rename cashiers in the dashboard's Table
+  Editor; set `active = false` to hide one.
+- `cash_reports`: one row per uploaded report. `total_inputs` and `difference` are computed
+  by the database. `client_id` is unique, so re-uploading the same report is a no-op.
+
+The app has no login and uses the `anon` role. It can read active cashier names and insert
+reports, and nothing else: it can't read, edit or delete reports. View and export reports
+from the Supabase dashboard.
 
 ## Deploying to GitHub Pages
 

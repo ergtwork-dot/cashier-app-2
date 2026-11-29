@@ -53,7 +53,7 @@ export function ReportSummary() {
     }
 
     const batch = submissions
-    setProgress({ open: true, value: 25, status: 'Connecting to Google Sheets...' })
+    setProgress({ open: true, value: 25, status: 'Connecting to the database...' })
 
     upload.mutate(batch, {
       onSuccess: () => {
@@ -113,7 +113,7 @@ export function ReportSummary() {
           className="h-12 w-full rounded-xl bg-purple-600 text-base text-white shadow-md hover:bg-purple-700"
         >
           <UploadIcon />
-          Upload to Google Sheets
+          Upload Reports
         </Button>
       </div>
 

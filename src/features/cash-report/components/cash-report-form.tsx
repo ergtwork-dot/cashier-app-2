@@ -165,7 +165,7 @@ function CashierNamesStatus({
   if (data.length === 0) {
     return (
       <FieldDescription className="text-destructive">
-        No cashier names found. Check the &apos;CASHIER NAME&apos; sheet.
+        No cashier names found. Add them to the cashiers table in Supabase.
       </FieldDescription>
     )
   }

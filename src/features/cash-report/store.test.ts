@@ -23,6 +23,19 @@ describe('useSubmissionsStore persistence', () => {
     expect(useSubmissionsStore.getState().submissions).toEqual(legacy)
   })
 
+  it('gives pre-Supabase entries a stable id and saves it right away', async () => {
+    const legacy: Partial<ReturnType<typeof entry>> = entry('Ana')
+    delete legacy.id
+    localStorage.setItem(STORAGE_KEY, JSON.stringify([legacy]))
+
+    await useSubmissionsStore.persist.rehydrate()
+
+    const [loaded] = useSubmissionsStore.getState().submissions
+    expect(loaded?.id).toMatch(/^[0-9a-f-]{36}$/)
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]') as { id?: string }[]
+    expect(stored[0]?.id).toBe(loaded?.id)
+  })
+
   it('keeps writing a plain array so older builds can still read it', async () => {
     await useSubmissionsStore.persist.rehydrate()
     useSubmissionsStore.getState().addSubmission(entry('Ana'))

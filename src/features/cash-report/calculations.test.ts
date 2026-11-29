@@ -49,7 +49,7 @@ describe('calculateTotals', () => {
 })
 
 describe('buildSubmission', () => {
-  it('produces the payload shape the Apps Script expects', () => {
+  it('normalizes the saved report and gives it a client id', () => {
     const now = new Date('2026-11-29T10:00:00.000Z')
     const submission = buildSubmission(
       values({ cashier: '  Ana  ', firstDeposit: '500', cod: '99.9', zreading: '600' }),
@@ -57,6 +57,7 @@ describe('buildSubmission', () => {
     )
 
     expect(submission).toEqual({
+      id: expect.stringMatching(/^[0-9a-f-]{36}$/),
       ...emptyCashReport('2026-11-29'),
       counter: '3',
       cashier: 'Ana',

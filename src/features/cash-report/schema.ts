@@ -58,8 +58,10 @@ export const cashReportSchema = z.object({
 
 export type CashReportValues = z.infer<typeof cashReportSchema>
 
-/** A saved report, in the exact shape the Apps Script endpoint expects. */
+/** A report saved in the browser, waiting to be uploaded. */
 export type Submission = CashReportValues & {
+  /** Client-generated UUID; becomes `cash_reports.client_id` so re-uploads are ignored. */
+  id: string
   totalInputs: string
   difference: string
   timestamp: string

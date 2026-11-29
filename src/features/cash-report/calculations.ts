@@ -41,6 +41,7 @@ export function buildSubmission(values: CashReportValues, now: Date = new Date()
 
   const { totalInputs, difference } = calculateTotals(normalized)
   return {
+    id: crypto.randomUUID(),
     ...normalized,
     totalInputs: totalInputs.toFixed(2),
     difference: difference.toFixed(2),
