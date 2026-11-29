@@ -22,7 +22,9 @@ export function formatAmount(value: string): string {
 const roundCents = (n: number) => Math.round(n * 100) / 100
 
 /** Total inputs (all payments + senior discount) and variance against the Z-reading. */
-export function calculateTotals(values: Pick<CashReportValues, InputFieldName | 'zreading'>) {
+export function calculateTotals(
+  values: Partial<Pick<CashReportValues, InputFieldName | 'zreading'>>,
+) {
   const totalInputs = roundCents(
     INPUT_FIELD_NAMES.reduce((sum, name) => sum + parseAmount(values[name]), 0),
   )
@@ -62,4 +64,9 @@ export function summarizeSubmissions(submissions: Submission[]) {
 export function getVarianceStatus(difference: number): VarianceStatus {
   if (Math.abs(difference) < 0.01) return 'balanced'
   return difference > 0 ? 'over' : 'short'
+}
+
+/** Formats a number as money with thousands separators, e.g. 1,020.50. */
+export function formatMoney(n: number): string {
+  return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }

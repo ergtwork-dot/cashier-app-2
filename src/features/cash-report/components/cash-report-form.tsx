@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
+import { FormProvider, useForm, useFormContext } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { SaveIcon } from 'lucide-react'
 import { toast } from 'sonner'
@@ -29,25 +29,31 @@ import { AmountField } from './amount-field'
 
 const COUNTERS = Array.from({ length: COUNTER_COUNT }, (_, i) => String(i + 1))
 
-export function CashReportForm() {
-  const addSubmission = useSubmissionsStore((s) => s.addSubmission)
-  const cashierNames = useCashierNames()
-
+/** Owns the form state so the form and the summary both see the values as they're typed. */
+export function CashReportFormProvider({ children }: { children: React.ReactNode }) {
   const form = useForm<CashReportValues>({
     resolver: zodResolver(cashReportSchema),
     defaultValues: emptyCashReport(),
   })
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = form
+  const { reset } = form
 
   // The page is pre-rendered at build time, so fill in "today" on the device.
   useEffect(() => {
     reset(emptyCashReport(todayLocal()))
   }, [reset])
+
+  return <FormProvider {...form}>{children}</FormProvider>
+}
+
+export function CashReportForm() {
+  const addSubmission = useSubmissionsStore((s) => s.addSubmission)
+  const cashierNames = useCashierNames()
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useFormContext<CashReportValues>()
 
   const onValid = (values: CashReportValues) => {
     addSubmission(buildSubmission(values))
@@ -58,89 +64,87 @@ export function CashReportForm() {
   const onInvalid = () => toast.error('Please fill in all required fields.')
 
   return (
-    <FormProvider {...form}>
-      <form
-        id="cash-report-form"
-        noValidate
-        onSubmit={handleSubmit(onValid, onInvalid)}
-        className="grid gap-4"
-      >
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-          <Field data-invalid={!!errors.date}>
-            <FieldLabel htmlFor="date">Date</FieldLabel>
-            <Input
-              id="date"
-              type="date"
-              className="h-10"
-              aria-invalid={!!errors.date}
-              {...register('date')}
-            />
-            <FieldError errors={[errors.date]} />
-          </Field>
+    <form
+      id="cash-report-form"
+      noValidate
+      onSubmit={handleSubmit(onValid, onInvalid)}
+      className="grid gap-4"
+    >
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <Field data-invalid={!!errors.date}>
+          <FieldLabel htmlFor="date">Date</FieldLabel>
+          <Input
+            id="date"
+            type="date"
+            className="h-10"
+            aria-invalid={!!errors.date}
+            {...register('date')}
+          />
+          <FieldError errors={[errors.date]} />
+        </Field>
 
-          <Field data-invalid={!!errors.counter}>
-            <FieldLabel htmlFor="counter">Counter</FieldLabel>
-            <NativeSelect
-              id="counter"
-              className="w-full [&_select]:h-10"
-              aria-invalid={!!errors.counter}
-              {...register('counter')}
-            >
-              <NativeSelectOption value="" disabled>
-                Counter #
+        <Field data-invalid={!!errors.counter}>
+          <FieldLabel htmlFor="counter">Counter</FieldLabel>
+          <NativeSelect
+            id="counter"
+            className="w-full [&_select]:h-10"
+            aria-invalid={!!errors.counter}
+            {...register('counter')}
+          >
+            <NativeSelectOption value="" disabled>
+              Counter #
+            </NativeSelectOption>
+            {COUNTERS.map((n) => (
+              <NativeSelectOption key={n} value={n}>
+                {n}
               </NativeSelectOption>
-              {COUNTERS.map((n) => (
-                <NativeSelectOption key={n} value={n}>
-                  {n}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-            <FieldError errors={[errors.counter]} />
-          </Field>
+            ))}
+          </NativeSelect>
+          <FieldError errors={[errors.counter]} />
+        </Field>
 
-          <Field data-invalid={!!errors.cashier}>
-            <FieldLabel htmlFor="cashier">Cashier</FieldLabel>
-            <Input
-              id="cashier"
-              type="text"
-              autoComplete="off"
-              placeholder="Enter or select cashier name"
-              list="cashier-names"
-              className="h-10"
-              aria-invalid={!!errors.cashier}
-              {...register('cashier')}
-            />
-            <datalist id="cashier-names">
-              {cashierNames.data?.map((name) => (
-                <option key={name} value={name} />
-              ))}
-            </datalist>
-            <CashierNamesStatus {...cashierNames} />
-            <FieldError errors={[errors.cashier]} />
-          </Field>
-        </div>
+        <Field data-invalid={!!errors.cashier}>
+          <FieldLabel htmlFor="cashier">Cashier</FieldLabel>
+          <Input
+            id="cashier"
+            type="text"
+            autoComplete="off"
+            placeholder="Enter or select cashier name"
+            list="cashier-names"
+            className="h-10"
+            aria-invalid={!!errors.cashier}
+            {...register('cashier')}
+          />
+          <datalist id="cashier-names">
+            {cashierNames.data?.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
+          <CashierNamesStatus {...cashierNames} />
+          <FieldError errors={[errors.cashier]} />
+        </Field>
+      </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          {PAYMENT_FIELDS.map((field) => (
-            <AmountField key={field.name} name={field.name} label={field.label} />
-          ))}
-        </div>
+      <div className="grid grid-cols-2 gap-3">
+        {PAYMENT_FIELDS.map((field) => (
+          <AmountField key={field.name} name={field.name} label={field.label} />
+        ))}
+      </div>
 
-        <Separator />
+      <Separator />
 
-        <div className="grid grid-cols-2 gap-3">
-          <AmountField name={SENIOR_FIELD.name} label={SENIOR_FIELD.label} />
-          <AmountField name={ZREADING_FIELD.name} label={ZREADING_FIELD.label} emphasis />
-        </div>
+      <div className="grid grid-cols-2 gap-3">
+        <AmountField name={SENIOR_FIELD.name} label={SENIOR_FIELD.label} />
+        <AmountField name={ZREADING_FIELD.name} label={ZREADING_FIELD.label} emphasis />
+      </div>
 
-        <Separator className="mt-2" />
+      <Separator className="mt-2" />
 
-        <Button type="submit" size="lg" className="h-12 w-full rounded-xl text-base shadow-md">
-          <SaveIcon />
-          Save Local Report
-        </Button>
-      </form>
-    </FormProvider>
+      <Button type="submit" size="lg" className="h-12 w-full rounded-xl text-base shadow-md">
+        <SaveIcon />
+        Save Local Report
+      </Button>
+    </form>
   )
 }
 

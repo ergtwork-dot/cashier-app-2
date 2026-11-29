@@ -1,20 +1,22 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { Toaster } from '@/components/ui/sonner'
 
 import { useSubmissionsStore } from '../store'
-import { CashReportForm } from './cash-report-form'
+import { CashReportForm, CashReportFormProvider } from './cash-report-form'
 import { ReportSummary } from './report-summary'
 
 function renderApp() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
-      <CashReportForm />
-      <ReportSummary />
+      <CashReportFormProvider>
+        <CashReportForm />
+        <ReportSummary />
+      </CashReportFormProvider>
       <Toaster />
     </QueryClientProvider>,
   )
@@ -50,6 +52,29 @@ describe('cash report flow', () => {
     expect(useSubmissionsStore.getState().submissions).toHaveLength(0)
   })
 
+  it('updates the variance live while typing, before saving', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    const live = screen.getByRole('region', { name: 'This Report' })
+
+    expect(within(live).getByText('Enter the Z-Reading to see the status.')).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('First Deposit'), '1000')
+    await user.type(screen.getByLabelText('Visa'), '250')
+    expect(within(live).getByText('1,250.00')).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Z-Reading (Counter Total)'), '1200')
+    expect(within(live).getByText('Difference: -50.00')).toBeInTheDocument()
+    expect(within(live).getByText(/Short \(-50\.00\)/)).toBeInTheDocument()
+
+    await user.type(screen.getByLabelText('Senior Discount'), '0')
+    await user.clear(screen.getByLabelText('Z-Reading (Counter Total)'))
+    await user.type(screen.getByLabelText('Z-Reading (Counter Total)'), '1250')
+    expect(within(live).getByText(/Balanced/)).toBeInTheDocument()
+
+    expect(useSubmissionsStore.getState().submissions).toHaveLength(0)
+  })
+
   it('saves a report locally, shows it as unsynced, then uploads it', async () => {
     const user = userEvent.setup()
     renderApp()
@@ -79,10 +104,13 @@ describe('cash report flow', () => {
       difference: '4.50',
     })
 
-    // Summary reflects the unsynced entry, and the form resets.
-    expect(screen.getByText('Difference: 4.50')).toBeInTheDocument()
-    expect(screen.getByText(/Over \(\+4\.50\)/)).toBeInTheDocument()
+    // The unsynced total reflects the saved entry; the form and live card reset.
+    const unsynced = screen.getByRole('region', { name: 'Unsynced Total (1)' })
+    expect(within(unsynced).getByText('Difference: 4.50')).toBeInTheDocument()
+    expect(within(unsynced).getByText(/Over \(\+4\.50\)/)).toBeInTheDocument()
     expect(screen.getByLabelText('Cashier')).toHaveValue('')
+    const live = screen.getByRole('region', { name: 'This Report' })
+    expect(within(live).getByText('Difference: 0.00')).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: /upload to google sheets/i }))
 

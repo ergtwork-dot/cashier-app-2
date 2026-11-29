@@ -1,17 +1,37 @@
 'use client'
 
 import { useState } from 'react'
+import { useWatch } from 'react-hook-form'
 import { UploadIcon } from 'lucide-react'
-import { cn } from 'cn'
 import { toast } from 'sonner'
 
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 
-import { getVarianceStatus, summarizeSubmissions } from '../calculations'
+import { calculateTotals, formatMoney, parseAmount, summarizeSubmissions } from '../calculations'
 import { useUploadSubmissions } from '../hooks'
+import type { CashReportValues } from '../schema'
 import { useSubmissionsStore } from '../store'
 import { UploadProgressDialog } from './upload-progress-dialog'
+import { VarianceCard } from './variance-card'
+
+/** Variance for the report being typed, recalculated on every keystroke. */
+function LiveVariance() {
+  const values = useWatch<CashReportValues>()
+  const { totalInputs, difference } = calculateTotals(values)
+  const hasZReading = (values.zreading ?? '').trim() !== ''
+
+  return (
+    <VarianceCard
+      title="This Report"
+      difference={difference}
+      rows={[
+        { label: 'Total inputs', value: formatMoney(totalInputs) },
+        { label: 'Z-Reading', value: formatMoney(parseAmount(values.zreading)) },
+      ]}
+      placeholder={hasZReading ? undefined : 'Enter the Z-Reading to see the status.'}
+    />
+  )
+}
 
 type ProgressState = { open: boolean; value: number; status: string }
 
@@ -25,7 +45,6 @@ export function ReportSummary() {
   const [progress, setProgress] = useState<ProgressState>(CLOSED)
 
   const { difference } = summarizeSubmissions(submissions)
-  const status = getVarianceStatus(difference)
 
   const handleUpload = () => {
     if (submissions.length === 0) {
@@ -59,34 +78,17 @@ export function ReportSummary() {
     <aside className="flex w-full flex-col border-t pt-6 lg:w-72 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
       <h2 className="mb-4 text-2xl font-bold">Report Summary</h2>
 
-      <div className="mb-6 rounded-lg bg-muted p-4 shadow-inner">
-        <div className="text-sm font-medium text-muted-foreground">Calculated Variance</div>
-        <div
-          className={cn(
-            'mt-1 text-xl font-bold tabular-nums',
-            difference >= 0 ? 'text-success' : 'text-destructive',
-          )}
-        >
-          Difference: {difference.toFixed(2)}
-        </div>
-        <Badge
-          className={cn(
-            'mt-3 h-auto px-3 py-1 text-sm',
-            status === 'short'
-              ? 'bg-destructive/10 text-destructive'
-              : 'bg-success/15 text-success',
-          )}
-        >
-          Status:{' '}
-          {status === 'balanced'
-            ? 'Balanced'
-            : status === 'over'
-              ? `Over (+${difference.toFixed(2)})`
-              : `Short (${difference.toFixed(2)})`}
-        </Badge>
-      </div>
+      <LiveVariance />
 
-      <h3 className="mb-2 text-lg font-semibold">Unsynced Entries</h3>
+      {submissions.length > 0 && (
+        <VarianceCard
+          title={`Unsynced Total (${submissions.length})`}
+          difference={difference}
+          className="mt-3"
+        />
+      )}
+
+      <h3 className="mt-6 mb-2 text-lg font-semibold">Unsynced Entries</h3>
       <ul className="mb-6 max-h-56 flex-1 space-y-1 overflow-y-auto text-sm">
         {submissions.length === 0 ? (
           <li className="text-xs text-muted-foreground">No unsynced reports.</li>
