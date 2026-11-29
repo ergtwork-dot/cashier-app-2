@@ -29,9 +29,11 @@ export function AmountField({ name, label, emphasis = false }: AmountFieldProps)
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
       <Input
         id={name}
-        type="number"
+        // Text, not number: number inputs change value on mouse wheel / arrow keys.
+        // inputMode still brings up the decimal keypad on phones; zod validates.
+        type="text"
         inputMode="decimal"
-        step="0.01"
+        autoComplete="off"
         placeholder="0.00"
         aria-invalid={!!error}
         className={cn(

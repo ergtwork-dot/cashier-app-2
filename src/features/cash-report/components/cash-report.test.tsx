@@ -52,6 +52,21 @@ describe('cash report flow', () => {
     expect(useSubmissionsStore.getState().submissions).toHaveLength(0)
   })
 
+  it('uses text amount inputs (no wheel/arrow stepping) and rejects non-numbers', async () => {
+    const user = userEvent.setup()
+    renderApp()
+    const visa = screen.getByLabelText('Visa')
+
+    expect(visa).toHaveAttribute('type', 'text')
+    expect(visa).toHaveAttribute('inputmode', 'decimal')
+
+    await user.type(visa, '12abc')
+    await user.click(screen.getByRole('button', { name: /save local report/i }))
+
+    expect(await screen.findByText('Enter a valid amount')).toBeInTheDocument()
+    expect(useSubmissionsStore.getState().submissions).toHaveLength(0)
+  })
+
   it('updates the variance live while typing, before saving', async () => {
     const user = userEvent.setup()
     renderApp()
@@ -88,7 +103,7 @@ describe('cash report flow', () => {
     await user.type(screen.getByLabelText('Coins'), '20.5')
     await user.type(screen.getByLabelText('Z-Reading (Counter Total)'), '1025')
     await user.tab()
-    expect(screen.getByLabelText('Z-Reading (Counter Total)')).toHaveValue(1025)
+    expect(screen.getByLabelText('Z-Reading (Counter Total)')).toHaveValue('1025.00')
 
     await user.click(screen.getByRole('button', { name: /save local report/i }))
 
