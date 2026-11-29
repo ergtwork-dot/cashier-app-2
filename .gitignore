@@ -13,11 +13,17 @@ node_modules
 
 # Build output
 dist
+/.next
+/out
+/coverage
+next-env.d.ts
+*.tsbuildinfo
 dist-ssr
 /build
 
 # Local env files
 .env
+!.env.example
 .env.local
 .env.*.local
 
