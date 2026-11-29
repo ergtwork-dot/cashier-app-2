@@ -83,4 +83,4 @@ New features go in their own folder under `src/features/`. Shared UI goes in `sr
 `next.config.ts` sets `output: 'export'` and, for production builds, the
 `/cashier-app-2` base path. `npm run build` writes a static site to `out/` (it
 includes `.nojekyll`, so Pages serves the `_next/` folder). Publish `out/` to
-https://poink1006.github.io/cashier-app-2/.
+https://ergtwork-dot.github.io/cashier-app-2/.
